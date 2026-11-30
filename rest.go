@@ -68,7 +68,7 @@ type interceptor struct {
 func (i interceptor) RoundTrip(r *http.Request) (*http.Response, error) {
 	r.Header.Set(SimKeyHeader, i.apikey)
 	r.Header.Set(SimPasswordHeader, i.simKey)
-	r.Header.Set(SimVersionHeader, "2.1.2")
+	r.Header.Set(SimVersionHeader, "2.1.3")
 	r.Header.Set(SimPlatformHeader, "GO")
 	return i.core.RoundTrip(r)
 }

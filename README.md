@@ -3,6 +3,14 @@ Znajdziesz tu pliki do pobrania i instalacji oficjalnego klienta Go wszystkich d
 
 Dzięki naszemu klientowi *zyskasz narzędzia i biblioteki* do integracji API systemu płatności SimPay z Twoją stroną. Dzięki temu zyskasz pełen dostęp do wszystkich funkcji SimPay.
 
+## Instalacja
+```sh
+go get github.com/SimPaypl/SimPay-API-go/v2@latest
+```
+```go
+import simpay "github.com/SimPaypl/SimPay-API-go/v2"
+```
+
 ## Dokumentacja
 [Kliknij tutaj](https://docs.simpay.pl/pl/go/?go#wstep)
 
@@ -19,6 +27,14 @@ Masz problem z integracją lub chcesz dowiedzieć się więcej? Napisz na kontak
 Here you will find files to download and install the official Go client of all available SimPay APIs.
 
 With our client, you will get *the tools and libraries* to integrate the SimPay payment system API into your site. This will give you full access to all SimPay features.
+
+## Installation
+```sh
+go get github.com/SimPaypl/SimPay-API-go/v2@latest
+```
+```go
+import simpay "github.com/SimPaypl/SimPay-API-go/v2"
+```
 
 ## Documentation
 [Click here](https://docs.simpay.pl/en/go/?go#wstep)
