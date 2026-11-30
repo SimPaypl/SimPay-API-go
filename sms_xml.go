@@ -1,11 +1,14 @@
 package simpay
 
 import (
-	"crypto"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
+	"encoding/xml"
 	"fmt"
-	"math/rand"
+	"math/big"
 	"strings"
-	"time"
 )
 
 const charset = "ABCDEFGHIJKLMNPQRSTUVWXYZ123456789"
@@ -41,21 +44,30 @@ func NewSmsXml(hashingKey string) SmsXml {
 	return SmsXml{hashingKey: hashingKey}
 }
 
+// GenerateCode returns a random 6-character code. It uses crypto/rand so codes cannot be predicted.
 func (SmsXml) GenerateCode() string {
 	var sb strings.Builder
-	rand.Seed(time.Now().UnixNano())
+	max := big.NewInt(int64(len(charset)))
 	for i := 0; i < 6; i++ {
-		sb.WriteString(string(charset[rand.Intn(len(charset))]))
+		n, err := rand.Int(rand.Reader, max)
+		if err != nil {
+			panic(err)
+		}
+		sb.WriteByte(charset[n.Int64()])
 	}
 	return sb.String()
 }
 
-func (SmsXml) GenerateXml(code string) string {
-	return "<?xml version=\"1.0\" encoding=\"UTF-8\"?><sms-response>" + code + "<sms-text></sms-text></sms-response>"
+// GenerateXml returns the response SimPay expects: the text of the reply SMS inside <sms-text>.
+// SimPay accepts up to 160 letters, digits, spaces and - . : , ( ) + ! /.
+func (SmsXml) GenerateXml(text string) string {
+	var sb strings.Builder
+	_ = xml.EscapeText(&sb, []byte(text))
+	return "<?xml version=\"1.0\" encoding=\"UTF-8\"?><sms-response><sms-text>" + sb.String() + "</sms-text></sms-response>"
 }
 
 func (s SmsXml) CheckParameters(m map[string]interface{}) bool {
-	params := []string{"send_number", "sms_text", "sms_from", "sms_id", "sign"}
+	params := []string{"send_number", "sms_text", "sms_from", "sms_id", "send_time", "sign"}
 
 	for _, param := range params {
 		if !contains(param, m) {
@@ -63,7 +75,9 @@ func (s SmsXml) CheckParameters(m map[string]interface{}) bool {
 		}
 	}
 
-	return m["sign"] == sign(m, s.hashingKey)
+	provided, ok := m["sign"].(string)
+	expected := sign(m, s.hashingKey)
+	return ok && subtle.ConstantTimeCompare([]byte(provided), []byte(expected)) == 1
 }
 
 func (SmsXml) GetNumberValue(number string) float64 {
@@ -81,5 +95,6 @@ func contains(v string, m map[string]interface{}) bool {
 
 func sign(m map[string]interface{}, hashingKey string) string {
 	values := fmt.Sprintf("%v%v%v%v%v%v", m["sms_id"], m["sms_text"], m["sms_from"], m["send_number"], m["send_time"], hashingKey)
-	return string(crypto.SHA256.New().Sum([]byte(values)))
+	sum := sha256.Sum256([]byte(values))
+	return hex.EncodeToString(sum[:])
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io/ioutil"
 	"net/http"
+	"time"
 )
 
 const (
@@ -21,7 +22,11 @@ type restClient struct {
 }
 
 func newRestClient(apiKey, simPassword string) restClient {
-	return restClient{http.Client{Transport: interceptor{apikey: apiKey, simKey: simPassword, core: http.DefaultTransport}}}
+	return restClient{http.Client{
+		Transport: interceptor{apikey: apiKey, simKey: simPassword, core: http.DefaultTransport},
+		// Without a timeout a stalled connection blocks the caller forever.
+		Timeout: 30 * time.Second,
+	}}
 }
 func (r restClient) sendGetRequest(endpoint string) ([]byte, error) {
 	resp, err := r.Get(BaseUrl + endpoint)
